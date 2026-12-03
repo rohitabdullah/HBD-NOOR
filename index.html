@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#000000" />
+  <title>For Noori — December 2</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231a0a2e' stroke='%23ff9eb6' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23ffc8dd'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;600;700&family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Universal Realistic Multi-Scene Space Canvas -->
+  <canvas id="space-canvas" aria-hidden="true"></canvas>
+
+  <!-- Spaceship Cockpit Viewport Overlay -->
+  <div id="cockpit-hud" class="cockpit-hud" aria-hidden="true">
+    <div class="cockpit-canopy"></div>
+    <div class="cockpit-glare"></div>
+    <div class="cockpit-corner tl"></div>
+    <div class="cockpit-corner tr"></div>
+    <div class="cockpit-corner bl"></div>
+    <div class="cockpit-corner br"></div>
+    <div class="cockpit-top-bar">
+      <span class="cockpit-dot" id="cockpit-dot"></span>
+      <span class="cockpit-sector" id="cockpit-sector">SECTOR: EARTH ORBIT</span>
+    </div>
+    <div class="cockpit-bottom-rim">
+      <span class="cockpit-rivet"></span>
+      <span class="cockpit-console-line"></span>
+      <span class="cockpit-rivet"></span>
+    </div>
+  </div>
+
+  <!-- Continuous Background Music (Chopin.mp3) -->
+  <audio id="bgm" src="Chopin.mp3" loop preload="auto"></audio>
+
+  <button id="audio-toggle" class="audio-toggle" type="button" aria-label="Mute or unmute music" aria-pressed="true" hidden>
+    <svg class="ico-on" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 8v4h3.5L11 16V4L6.5 8H3zM14 7.2a4.5 4.5 0 0 1 0 5.6M16.4 5a7.6 7.6 0 0 1 0 10" />
+    </svg>
+    <svg class="ico-off" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 8v4h3.5L11 16V4L6.5 8H3zM14.5 7.5l3 5M17.5 7.5l-3 5" />
+    </svg>
+  </button>
+
+  <!-- Stage 0: Black Screen + "Turn the lights on" -->
+  <section id="stage-lights" class="stage stage-lights active" aria-label="Turn the lights on">
+    <button id="lights-btn" class="lights-btn" type="button">Turn the lights on</button>
+  </section>
+
+  <!-- Stage 0.5: Tiny ASCII Assembly -> Centered Photo Reveal + Riddle Popup -->
+  <section id="stage-reveal" class="stage stage-reveal" hidden aria-label="Portrait Reveal">
+    <canvas id="reveal-canvas" aria-label="Animated starlight ASCII portrait of Noor"></canvas>
+
+    <!-- Question Popup after photo reveal -->
+    <div id="riddle-modal" class="riddle-modal" hidden role="dialog" aria-modal="true" aria-labelledby="riddle-heading">
+      <div class="riddle-card">
+        <p class="riddle-date">December 2 &middot; A little belated</p>
+        <h2 id="riddle-heading" class="riddle-heading">What do I call you??</h2>
+        <form id="riddle-form" class="riddle-form" autocomplete="off" novalidate>
+          <label class="sr-only" for="riddle-input">Your answer</label>
+          <input
+            id="riddle-input"
+            class="riddle-input"
+            type="text"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="go"
+            placeholder="Type your answer…"
+          />
+          <button type="submit" class="riddle-submit">
+            <span>Unlock</span>
+            <svg class="btn-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v2M10 15v2M3 10h2M15 10h2M5.2 5.2l1.4 1.4M13.4 13.4l1.4 1.4M14.8 5.2l-1.4 1.4M6.6 13.4l-1.4 1.4"/><circle cx="10" cy="10" r="2.6"/></svg>
+          </button>
+        </form>
+        <p id="riddle-feedback" class="riddle-feedback" role="status" aria-live="polite"></p>
+        <button id="hint-btn" class="hint-btn" type="button" hidden>Need a tiny hint?</button>
+        <p id="hint-text" class="hint-text" hidden>A sweeter version of your name… or what “Noor” means to me.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stage 1: Glass Sanctuary over Planet Rosa -->
+  <section id="stage-intro" class="stage stage-intro" hidden aria-label="Birthday Intro">
+    <div id="decorations" aria-hidden="true"></div>
+
+    <div class="glass-container floating" id="messageContainer" role="button" tabindex="0">
+      <p class="message" id="initialMessage">I have got something for you, Noori… <span class="tap-note">(tap to open)</span></p>
+      <p class="message hidden-msg" id="secondMessage">December 2nd was a very special day…</p>
+    </div>
+
+    <button class="enter-button" id="enterButton" type="button">
+      <span>Wanna Know Why?</span>
+      <svg class="btn-ico" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+    </button>
+
+    <div class="gif-container" id="gifContainer">
+      <img src="assets/gif_1.gif" alt="Birthday celebration" class="gif-placeholder" />
+    </div>
+  </section>
+
+  <!-- Stage 2: Starry Sky, Rose Petals & Heart Fireworks -->
+  <section id="stage-fireworks" class="stage stage-fireworks" hidden aria-label="Birthday Fireworks and Wish">
+    <div class="fw-background" aria-hidden="true"></div>
+    <canvas id="starCanvas" aria-hidden="true"></canvas>
+    <canvas id="petalsCanvas" aria-hidden="true"></canvas>
+    <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+    <div class="hearts-container" id="heartsContainer" aria-hidden="true"></div>
+
+    <div class="birthday-container">
+      <div class="fw-wish-panel">
+        <h1 class="birthday-text" id="birthdayText">Happy Birthday, Noori</h1>
+        <p class="romantic-message" id="romanticMessage">
+          Every moment talking with you feels effortless ✨, and even a day past December 2nd, it feels like
+          the universe itself is celebrating you 💫. From your black-brown eyes that turn maple under soft
+          warm light and honey-amber in sunlight, to your smiling cheeks, noir-silky hair, sweet playful
+          voice, and the gentle heart behind your big dreams—you bring real light wherever you go 💖🌙.
+        </p>
+      </div>
+      <button class="next-page-button fw-cake-cta" id="toCakeBtn" type="button">
+        <span>Let's Cut the Cake</span>
+        <svg class="btn-ico" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Stage 3: Detailed 3D-Projected Cake (Side -> Top Camera, Blow Candles & Knife Cut) -->
+  <section id="stage-cake" class="stage stage-cake" hidden aria-label="Birthday Cake">
+    <h2 class="cake-heading" id="cake-prompt">Tap the cake to blow out the candles</h2>
+    <div class="cake-stage-box">
+      <canvas id="cake-canvas" tabindex="0" role="button" aria-label="Interactive 3D birthday cake: tap to blow candles and cut a slice"></canvas>
+    </div>
+    <button class="next-page-button cake-next" id="toFinalBtn" type="button">
+      <span>Let's Move Forward</span>
+      <svg class="btn-ico" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+    </button>
+  </section>
+
+  <!-- Stage 4: 3D Tiled Cosmic Birthday Card Gallery -->
+  <section id="stage-final" class="stage stage-final" hidden aria-label="Birthday Wishes Gallery">
+    <canvas id="final-fx-canvas" class="final-fx-canvas" aria-hidden="true"></canvas>
+    <div class="gallery-spotlight" aria-hidden="true"></div>
+
+    <div class="final-gallery-shell">
+      <p class="gallery-subtitle" id="gallery-subtitle">Swipe or use arrows &middot; Tap front card to open wish</p>
+
+      <div class="gallery-stage">
+        <button class="nav-button prev" id="gal-prev" type="button" aria-label="Previous card"></button>
+        <div class="gallery-container" id="gallery-container">
+          <div class="gallery" id="gallery"></div>
+        </div>
+        <button class="nav-button next" id="gal-next" type="button" aria-label="Next card"></button>
+      </div>
+
+      <div class="gallery-dots" id="gallery-dots" role="tablist" aria-label="Choose a birthday card"></div>
+
+      <button id="replayAllBtn" class="replay-all-btn" type="button">
+        <svg class="btn-ico" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5a6.5 6.5 0 1 1 1.7 4.4"/><path d="M3.5 5v4.5H8"/></svg>
+        <span>Replay Voyage</span>
+      </button>
+    </div>
+  </section>
+
+  <script src="assets/noor-photo-data.js"></script>
+  <script src="portrait.js"></script>
+  <script src="space-bg.js"></script>
+  <script src="animated-ascii.js"></script>
+  <script src="cake-scene.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
